@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piloto — seu Instagram no piloto automático</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16132E;
+  --ink-soft:#3A3654;
+  --canvas:#F4F3FA;
+  --canvas-2:#EDEBF7;
+  --night:#161331;
+  --night-2:#1F1B45;
+  --line:#E2DFF1;
+  --line-night:#322C5E;
+  --coral:#FF4D6D;
+  --violet:#6C4DFF;
+  --mint:#1FD18E;
+  --amber:#FFB23E;
+  --white:#FFFFFF;
+  --muted:#7A7593;
+  --muted-night:#A39FC7;
+  --radius:18px;
+  --radius-lg:26px;
+  --shadow:0 24px 60px -28px rgba(22,19,46,.45);
+  --shadow-soft:0 12px 36px -20px rgba(22,19,46,.30);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--canvas);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:'JetBrains Mono',monospace}
+a{color:inherit;text-decoration:none}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--violet);
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;
+  padding:13px 22px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease,background .2s ease;
+}
+.btn-primary{background:var(--ink);color:var(--white)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(22,19,46,.6)}
+.btn-coral{background:var(--coral);color:var(--white)}
+.btn-coral:hover{transform:translateY(-2px);box-shadow:0 16px 34px -14px rgba(255,77,109,.6)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(244,243,250,.82);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:20px}
+.logo .dot{width:13px;height:13px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(31,209,142,.18);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(31,209,142,.18)}50%{box-shadow:0 0 0 7px rgba(31,209,142,.05)}}
+.nav-links{display:flex;gap:30px;align-items:center;font-size:15px;color:var(--ink-soft)}
+.nav-links a{transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{display:flex;gap:12px;align-items:center}
+
+/* HERO */
+.hero{padding:74px 0 86px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,66px);font-weight:800}
+.hero h1 .hl{color:var(--coral)}
+.hero p.lead{font-size:19px;color:var(--ink-soft);margin:22px 0 30px;max-width:480px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero-note{margin-top:18px;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.hero-note b{color:var(--ink-soft);font-weight:600}
+
+/* COCKPIT (signature) */
+.cockpit{
+  background:var(--night);border-radius:var(--radius-lg);padding:26px;color:#fff;
+  box-shadow:var(--shadow);border:1px solid var(--line-night);position:relative;overflow:hidden;
+}
+.cockpit::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(420px 200px at 80% -10%,rgba(108,77,255,.30),transparent 70%),
+  radial-gradient(360px 180px at -10% 120%,rgba(255,77,109,.22),transparent 70%);pointer-events:none}
+.ck-top{display:flex;justify-content:space-between;align-items:center;position:relative}
+.ck-acct{display:flex;align-items:center;gap:12px}
+.ck-av{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#FF4D6D,#6C4DFF);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Bricolage Grotesque'}
+.ck-handle{font-weight:600;font-size:15px}
+.ck-sub{font-size:12px;color:var(--muted-night)}
+.statuspill{font-family:'JetBrains Mono';font-size:11px;font-weight:700;letter-spacing:.12em;padding:6px 11px;border-radius:999px;display:flex;align-items:center;gap:7px;transition:all .3s}
+.statuspill .led{width:8px;height:8px;border-radius:50%;transition:all .3s}
+.on .statuspill{background:rgba(31,209,142,.14);color:var(--mint)}
+.on .statuspill .led{background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse2 1.8s infinite}
+.off .statuspill{background:rgba(163,159,199,.12);color:var(--muted-night)}
+.off .statuspill .led{background:var(--muted-night)}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.45}}
+.ck-switch-row{display:flex;align-items:center;justify-content:space-between;margin:26px 0 22px;position:relative}
+.ck-switch-label .t{font-family:'Bricolage Grotesque';font-weight:700;font-size:17px}
+.ck-switch-label .s{font-size:13px;color:var(--muted-night);margin-top:2px}
+.toggle{width:74px;height:40px;border-radius:999px;background:#2C2756;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;border:1px solid var(--line-night)}
+.toggle .knob{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:50%;background:#fff;transition:transform .32s cubic-bezier(.34,1.56,.64,1);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.on .toggle{background:var(--mint)}
+.on .toggle .knob{transform:translateX(34px)}
+.ck-readout{background:rgba(255,255,255,.04);border:1px solid var(--line-night);border-radius:14px;padding:16px;position:relative}
+.ck-readout .row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.ck-readout .row+.row{margin-top:11px}
+.ck-readout .k{color:var(--muted-night);font-family:'JetBrains Mono';font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.ck-readout .v{font-weight:600}
+.ck-next{color:var(--mint);font-family:'JetBrains Mono';font-weight:700}
+.off .ck-next{color:var(--muted-night)}
+.ck-foot{margin-top:14px;font-size:11.5px;color:var(--muted-night);display:flex;align-items:center;gap:7px}
+
+/* MARQUEE / trust */
+.trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--canvas-2)}
+.trust-inner{display:flex;align-items:center;gap:40px;justify-content:center;padding:18px 0;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.trust-inner b{color:var(--ink);font-weight:600}
+
+/* SECTION SHELL */
+section.block{padding:92px 0}
+.sec-head{max-width:620px;margin-bottom:48px}
+.sec-head h2{font-size:clamp(30px,3.6vw,44px);font-weight:700;margin-top:12px}
+.sec-head p{color:var(--ink-soft);font-size:17px;margin-top:14px}
+
+/* HOW IT WORKS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;position:relative;transition:transform .2s,box-shadow .2s}
+.step:hover{transform:translateY(-4px);box-shadow:var(--shadow-soft)}
+.step .num{font-family:'JetBrains Mono';font-weight:700;font-size:13px;color:var(--violet);letter-spacing:.1em}
+.step .ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:16px 0 14px}
+.step h3{font-size:20px;font-weight:700}
+.step p{color:var(--ink-soft);font-size:14.5px;margin-top:8px}
+.step .arrow{position:absolute;right:-18px;top:50%;transform:translateY(-50%);color:var(--line);font-size:24px;z-index:2}
+.steps .step:last-child .arrow{display:none}
+
+/* DASHBOARD PREVIEW */
+.dash{background:var(--night);color:#fff;border-radius:32px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--line-night);overflow:hidden}
+.dash-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px}
+.panel{background:rgba(255,255,255,.03);border:1px solid var(--line-night);border-radius:20px;padding:20px}
+.panel-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.panel-h .t{font-family:'Bricolage Grotesque';font-weight:700;font-size:16px}
+.panel-h .c{font-family:'JetBrains Mono';font-size:11px;color:var(--muted-night)}
+.acct{display:flex;align-items:center;justify-content:between;gap:14px;padding:13px;border-radius:14px;border:1px solid transparent;transition:.2s}
+.acct:hover{background:rgba(255,255,255,.03);border-color:var(--line-night)}
+.acct+.acct{margin-top:4px}
+.acct .meta{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.acct .av{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-family:'Bricolage Grotesque';flex-shrink:0}
+.acct .h{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct .st{font-family:'JetBrains Mono';font-size:10.5px;margin-top:2px;letter-spacing:.04em}
+.acct .st.live{color:var(--mint)}
+.acct .st.paused{color:var(--muted-night)}
+.tg{width:52px;height:29px;border-radius:999px;background:#2C2756;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;border:1px solid var(--line-night)}
+.tg .k{position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.tg.on{background:var(--mint)}
+.tg.on .k{transform:translateX(23px)}
+/* post preview */
+.postcard{border:1px solid var(--line-night);border-radius:16px;overflow:hidden}
+.postcard .art{aspect-ratio:1;background:linear-gradient(135deg,#6C4DFF,#FF4D6D);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;position:relative}
+.postcard .art .quote{font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;color:#fff;line-height:1.1}
+.postcard .art .tag{position:absolute;bottom:14px;font-family:'JetBrains Mono';font-size:10px;color:rgba(255,255,255,.8);letter-spacing:.1em}
+.postcard .cap{padding:14px;font-size:13px;color:var(--muted-night);line-height:1.55}
+.postcard .cap b{color:#fff;font-weight:600}
+.dash-actions{display:flex;gap:10px;margin-top:14px}
+.mini-btn{flex:1;font-family:'Inter';font-weight:600;font-size:13px;padding:11px;border-radius:11px;border:1px solid var(--line-night);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;transition:.2s}
+.mini-btn:hover{background:rgba(255,255,255,.08)}
+.mini-btn.go{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+.mini-btn.go:hover{filter:brightness(1.05)}
+
+/* PRICING */
+.pricing{background:var(--canvas-2)}
+.bill-toggle{display:inline-flex;align-items:center;gap:0;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;margin:0 auto;font-size:14px;font-weight:600}
+.bill-toggle button{border:0;background:transparent;padding:9px 20px;border-radius:999px;cursor:pointer;color:var(--muted);font-family:'Inter';font-weight:600;transition:.2s;position:relative}
+.bill-toggle button.active{background:var(--ink);color:#fff}
+.bill-toggle .save{font-family:'JetBrains Mono';font-size:10px;color:var(--mint);margin-left:6px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:42px}
+.plan{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:30px;position:relative;display:flex;flex-direction:column}
+.plan.pop{border:2px solid var(--coral);box-shadow:0 30px 70px -34px rgba(255,77,109,.45);transform:translateY(-8px)}
+.plan .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;font-family:'JetBrains Mono';font-size:11px;font-weight:700;letter-spacing:.08em;padding:6px 14px;border-radius:999px}
+.plan .pname{font-family:'Bricolage Grotesque';font-weight:700;font-size:22px}
+.plan .pdesc{color:var(--muted);font-size:13.5px;margin-top:4px;min-height:38px}
+.plan .price{margin:18px 0 4px;display:flex;align-items:baseline;gap:4px}
+.plan .price .cur{font-size:20px;font-weight:600;color:var(--ink-soft)}
+.plan .price .amt{font-family:'Bricolage Grotesque';font-weight:800;font-size:46px}
+.plan .price .per{color:var(--muted);font-size:15px}
+.plan .billnote{font-size:12px;color:var(--muted);height:18px;margin-bottom:18px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin:6px 0 26px}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--ink-soft)}
+.plan li .ck{color:var(--mint);font-weight:700;flex-shrink:0;margin-top:1px}
+.plan .btn{width:100%;justify-content:center;margin-top:auto}
+.addons{margin-top:42px;text-align:center}
+.addons .eyebrow{display:block;margin-bottom:18px}
+.addon-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+.chip .p{font-family:'JetBrains Mono';font-size:11px;color:var(--violet);font-weight:700}
+
+/* FAQ */
+.faq-list{max-width:760px;margin:0 auto}
+.faq{border-bottom:1px solid var(--line)}
+.faq button{width:100%;text-align:left;background:none;border:0;padding:22px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-family:'Bricolage Grotesque';font-weight:600;font-size:18px;color:var(--ink)}
+.faq .plusmin{font-size:24px;color:var(--violet);transition:transform .25s}
+.faq.open .plusmin{transform:rotate(45deg)}
+.faq .ans{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--ink-soft);font-size:15px}
+.faq.open .ans{max-height:220px}
+.faq .ans p{padding-bottom:22px}
+
+/* CTA FOOTER */
+.finalcta{background:var(--night);color:#fff;border-radius:32px;padding:60px;text-align:center;position:relative;overflow:hidden}
+.finalcta::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 240px at 50% -20%,rgba(108,77,255,.35),transparent 70%)}
+.finalcta h2{font-size:clamp(30px,4vw,46px);font-weight:800;position:relative}
+.finalcta p{color:var(--muted-night);font-size:17px;margin:16px auto 28px;max-width:480px;position:relative}
+footer{padding:50px 0 36px}
+.foot-grid{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.foot-links{display:flex;gap:24px;font-size:14px;color:var(--muted)}
+.foot-links a:hover{color:var(--ink)}
+.copy{font-size:13px;color:var(--muted)}
+
+/* REVISION BOX */
+.revise{margin-top:16px;border-top:1px solid var(--line-night);padding-top:16px}
+.revise-h{font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-night);margin-bottom:10px}
+.revise-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.rchip{font-size:12px;font-family:'Inter';font-weight:500;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line-night);color:var(--muted-night);cursor:pointer;transition:.18s}
+.rchip:hover{background:rgba(108,77,255,.18);border-color:var(--violet);color:#fff}
+.revise-input{display:flex;gap:8px;align-items:center}
+.revise-input input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line-night);border-radius:11px;padding:11px 13px;color:#fff;font-family:'Inter';font-size:13px;outline:none}
+.revise-input input::placeholder{color:var(--muted-night)}
+.revise-input input:focus{border-color:var(--violet)}
+.revise-send{width:42px;height:42px;border-radius:11px;border:0;background:var(--violet);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0;transition:.18s}
+.revise-send:hover{filter:brightness(1.12)}
+.art .adjusting{position:absolute;inset:0;background:rgba(22,19,46,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:11px;color:#fff;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.06em}
+.art .adjusting.show{display:flex}
+.spin{width:26px;height:26px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* STUDIO */
+.studio-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+.field{margin-bottom:22px}
+.field:last-child{margin-bottom:0}
+.field .lbl{font-family:'JetBrains Mono';font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-night);margin-bottom:10px;display:block}
+.segs{display:flex;flex-wrap:wrap;gap:8px}
+.seg{font-family:'Inter';font-weight:600;font-size:13px;padding:10px 15px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--line-night);color:var(--muted-night);cursor:pointer;transition:.18s;display:flex;align-items:center;gap:7px}
+.seg:hover{color:#fff}
+.seg.sel{background:rgba(108,77,255,.2);border-color:var(--violet);color:#fff}
+.seg.solo.sel{background:var(--coral);border-color:var(--coral)}
+.pill-input{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dchip{font-size:13px;font-weight:500;padding:8px 12px;border-radius:999px;background:rgba(31,209,142,.12);border:1px solid rgba(31,209,142,.3);color:var(--mint);display:flex;align-items:center;gap:8px}
+.dchip .x{cursor:pointer;opacity:.7}
+.dchip .x:hover{opacity:1}
+.dchip-add{background:transparent;border:1px dashed var(--line-night);color:var(--muted-night);border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer;font-family:'Inter'}
+.dchip-add:hover{color:#fff;border-color:var(--violet)}
+textarea.position{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line-night);border-radius:13px;padding:13px;color:#fff;font-family:'Inter';font-size:14px;line-height:1.5;resize:vertical;min-height:74px;outline:none}
+textarea.position:focus{border-color:var(--violet)}
+
+/* TRENDS RADAR */
+.radar-h{display:flex;justify-content:space-between;align-items:center}
+.trend{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:13px;border:1px solid var(--line-night);transition:.18s}
+.trend+.trend{margin-top:9px}
+.trend:hover{border-color:var(--violet)}
+.trend .ti{font-weight:600;font-size:14px}
+.trend .ts{font-family:'JetBrains Mono';font-size:10.5px;color:var(--muted-night);margin-top:3px;display:flex;align-items:center;gap:6px}
+.heat{color:var(--coral);font-weight:700}
+.use-btn{font-family:'Inter';font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line-night);color:#fff;cursor:pointer;transition:.18s;flex-shrink:0}
+.use-btn:hover{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+.use-btn.added{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+
+/* WEEK QUEUE */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.day{border:1px solid var(--line-night);border-radius:16px;padding:13px;background:rgba(255,255,255,.02);transition:.2s;position:relative}
+.day.today{border-color:var(--mint);background:rgba(31,209,142,.06)}
+.day .dn{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.05em;color:var(--muted-night);text-transform:uppercase}
+.day.today .dn{color:var(--mint)}
+.day .thumb{aspect-ratio:1;border-radius:10px;margin:10px 0 9px;display:flex;align-items:flex-end;padding:8px;font-size:18px}
+.day .fmt{font-size:12.5px;font-weight:600}
+.day .tm{font-family:'JetBrains Mono';font-size:10.5px;color:var(--muted-night);margin-top:3px}
+.day .badge-st{position:absolute;top:11px;right:11px;font-size:12px}
+.day.done .thumb{opacity:.5}
+.day.skip{opacity:.5}
+.day.skip .thumb{filter:grayscale(1)}
+
+@media(max-width:920px){
+  .studio-grid{grid-template-columns:1fr!important}
+  .week{grid-template-columns:repeat(3,1fr)!important}
+  .hero-grid,.dash-grid,.steps,.plans{grid-template-columns:1fr}
+  .hero{padding:48px 0 60px}
+  .nav-links{display:none}
+  .step .arrow{display:none!important}
+  .plan.pop{transform:none}
+  .finalcta{padding:44px 24px}
+  section.block{padding:64px 0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div class="logo"><span class="dot"></span>Piloto</div>
+    <div class="nav-links">
+      <a href="#como">Como funciona</a>
+      <a href="#painel">O painel</a>
+      <a href="#planos">Planos</a>
+      <a href="#faq">Dúvidas</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-ghost" style="padding:10px 18px">Entrar</a>
+      <a href="#planos" class="btn btn-primary" style="padding:10px 20px">Começar</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Instagram no piloto automático</span>
+      <h1>Ligue o piloto.<br>Seu Instagram <span class="hl">posta sozinho</span> todo dia.</h1>
+      <p class="lead">A IA cria a ideia, escreve a legenda, desenha a arte e publica no horário certo. Você decide a estratégia uma vez — e liga o piloto quando quiser.</p>
+      <div class="hero-cta">
+        <a href="#planos" class="btn btn-coral">Ativar meu piloto →</a>
+        <a href="#painel" class="btn btn-ghost">Ver o painel</a>
+      </div>
+      <div class="hero-note"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block"></span><b>7 dias grátis</b> · cancela quando quiser · sem cartão pra testar</div>
+    </div>
+
+    <!-- SIGNATURE: cockpit -->
+    <div class="cockpit on" id="cockpit">
+      <div class="ck-top">
+        <div class="ck-acct">
+          <div class="ck-av">M</div>
+          <div>
+            <div class="ck-handle">@minha.marca</div>
+            <div class="ck-sub">Conta conectada</div>
+          </div>
+        </div>
+        <div class="statuspill"><span class="led"></span><span id="statusText">NO AR</span></div>
+      </div>
+
+      <div class="ck-switch-row">
+        <div class="ck-switch-label">
+          <div class="t">Piloto automático</div>
+          <div class="s" id="switchSub">Publicando 1 post por dia</div>
+        </div>
+        <div class="toggle" id="heroToggle" role="switch" aria-checked="true" tabindex="0" aria-label="Ligar ou desligar o piloto automático"><div class="knob"></div></div>
+      </div>
+
+      <div class="ck-readout">
+        <div class="row"><span class="k">Próximo post</span><span class="v ck-next" id="nextPost">hoje, 09:00</span></div>
+        <div class="row"><span class="k">Contagem</span><span class="v ck-next mono" id="countdown">14:22:08</span></div>
+        <div class="row"><span class="k">Posts no mês</span><span class="v">23 publicados</span></div>
+      </div>
+      <div class="ck-foot"><span>✦</span> Você aprova antes, ou deixa 100% automático.</div>
+    </div>
+  </div>
+</header>
+
+<div class="trust">
+  <div class="wrap trust-inner">
+    <span><b>+1.200</b> posts publicados no piloto</span>
+    <span><b>3 formatos</b>: feed, carrossel e stories</span>
+    <span><b>IA</b> que aprende o tom da sua marca</span>
+    <span><b>0</b> linha de código pra você</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="block" id="como">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">O fluxo diário</span>
+      <h2>Quatro passos que acontecem sem você.</h2>
+      <p>Você configura a estratégia uma vez. Todo dia, no horário que escolher, o piloto roda essa esteira inteira sozinho.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01 — IDEIA</div>
+        <div class="ico" style="background:rgba(108,77,255,.12)">💡</div>
+        <h3>A IA pensa o post</h3>
+        <p>Com base no tom e nos pilares da sua marca, ela cria a ideia do dia — sem repetir o que já saiu.</p>
+        <span class="arrow">→</span>
+      </div>
+      <div class="step">
+        <div class="num">02 — ARTE</div>
+        <div class="ico" style="background:rgba(255,77,109,.12)">🎨</div>
+        <h3>Desenha a imagem</h3>
+        <p>Monta a arte no template da sua marca e escreve a legenda com chamada e hashtags.</p>
+        <span class="arrow">→</span>
+      </div>
+      <div class="step">
+        <div class="num">03 — APROVA</div>
+        <div class="ico" style="background:rgba(255,178,62,.14)">✓</div>
+        <h3>Você dá o ok</h3>
+        <p>Recebe a prévia e aprova com um toque. Ou ativa o automático e pula essa etapa.</p>
+        <span class="arrow">→</span>
+      </div>
+      <div class="step">
+        <div class="num">04 — PUBLICA</div>
+        <div class="ico" style="background:rgba(31,209,142,.14)">🚀</div>
+        <h3>Posta no horário</h3>
+        <p>Publica direto no seu Instagram, no melhor horário, e registra no seu calendário.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="block" id="painel" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">O painel</span>
+      <h2>Um interruptor por conta. Esse é o pulo do gato.</h2>
+      <p>Ligue o piloto na conta que quiser, pause a que estiver de férias, todas independentes. Experimente nos controles abaixo.</p>
+    </div>
+
+    <div class="dash">
+      <div class="dash-grid">
+        <!-- accounts -->
+        <div class="panel">
+          <div class="panel-h"><span class="t">Suas contas</span><span class="c" id="liveCount">2 no ar</span></div>
+
+          <div class="acct">
+            <div class="meta">
+              <div class="av" style="background:linear-gradient(135deg,#FF4D6D,#6C4DFF)">M</div>
+              <div><div class="h">@minha.marca</div><div class="st live">PILOTO LIGADO · próximo 09:00</div></div>
+            </div>
+            <div class="tg on" data-acct role="switch" aria-checked="true" tabindex="0"><div class="k"></div></div>
+          </div>
+
+          <div class="acct">
+            <div class="meta">
+              <div class="av" style="background:linear-gradient(135deg,#1FD18E,#6C4DFF)">C</div>
+              <div><div class="h">@cafe.donavila</div><div class="st live">PILOTO LIGADO · próximo 12:00</div></div>
+            </div>
+            <div class="tg on" data-acct role="switch" aria-checked="true" tabindex="0"><div class="k"></div></div>
+          </div>
+
+          <div class="acct">
+            <div class="meta">
+              <div class="av" style="background:linear-gradient(135deg,#FFB23E,#FF4D6D)">E</div>
+              <div><div class="h">@estudio.aurora</div><div class="st paused">PAUSADO · sem posts agendados</div></div>
+            </div>
+            <div class="tg" data-acct role="switch" aria-checked="false" tabindex="0"><div class="k"></div></div>
+          </div>
+
+          <div class="acct">
+            <div class="meta">
+              <div class="av" style="background:linear-gradient(135deg,#6C4DFF,#1FD18E)">L</div>
+              <div><div class="h">@loja.maresia</div><div class="st paused">PAUSADO · sem posts agendados</div></div>
+            </div>
+            <div class="tg" data-acct role="switch" aria-checked="false" tabindex="0"><div class="k"></div></div>
+          </div>
+        </div>
+
+        <!-- today's post -->
+        <div class="panel">
+          <div class="panel-h"><span class="t">Post de hoje</span><span class="c">PRÉVIA</span></div>
+          <div class="postcard">
+            <div class="art"><div class="quote" id="artQuote">Seu café da manhã merece companhia.</div><div class="tag" id="artTag">@minha.marca · piloto</div></div>
+            <div class="cap"><b id="capText">Nada como começar o dia sem pressa ☕</b> <span id="capHash">#cafeteria #manhã #slowliving #brasil</span></div>
+          </div>
+          <div class="dash-actions">
+            <button class="mini-btn" id="regen">↻ Outra ideia</button>
+            <button class="mini-btn go" id="approve">✓ Aprovar e postar</button>
+          </div>
+          <div class="revise">
+            <div class="revise-h">Pedir ajuste na arte</div>
+            <div class="revise-chips">
+              <button class="rchip">Mais minimalista</button>
+              <button class="rchip">Outra cor</button>
+              <button class="rchip">Reescrever a frase</button>
+              <button class="rchip">Logo no canto</button>
+            </div>
+            <div class="revise-input">
+              <input type="text" placeholder="Ex: deixa o fundo mais escuro e aumenta a frase">
+              <button class="revise-send" aria-label="Enviar ajuste">↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section class="block" id="estudio" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Estúdio de direção</span>
+      <h2>Você define a ideia. O piloto cria dentro dela.</h2>
+      <p>Diga o formato, o objetivo e o jeito da sua marca. A IA não foge dessas regras — todo dia, sem perder seu posicionamento.</p>
+    </div>
+    <div class="dash">
+      <div class="studio-grid">
+        <!-- brief -->
+        <div class="panel">
+          <div class="panel-h"><span class="t">A ideia dos posts</span><span class="c">@minha.marca</span></div>
+
+          <div class="field">
+            <span class="lbl">Formato — pode combinar</span>
+            <div class="segs" data-multi>
+              <button class="seg sel">🖼️ Feed</button>
+              <button class="seg sel">🎠 Carrossel</button>
+              <button class="seg">📱 Stories</button>
+              <button class="seg">🎬 Reels</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl">Objetivo do post</span>
+            <div class="segs" data-single>
+              <button class="seg solo sel">Engajamento</button>
+              <button class="seg solo">Vendas</button>
+              <button class="seg solo">Autoridade</button>
+              <button class="seg solo">Alcance</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl">Pilares de conteúdo</span>
+            <div class="pill-input" id="pillars">
+              <span class="dchip">Bastidores <span class="x">×</span></span>
+              <span class="dchip">Dica rápida <span class="x">×</span></span>
+              <span class="dchip">Prova social <span class="x">×</span></span>
+              <span class="dchip">Promoção <span class="x">×</span></span>
+              <button class="dchip-add">+ adicionar</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="lbl">Posicionamento — como sua marca quer ser vista</span>
+            <textarea class="position">Cafeteria de bairro, acolhedora e sem frescura. Fala como amiga, valoriza o feito à mão e o ritmo sem pressa.</textarea>
+          </div>
+        </div>
+
+        <!-- trends radar (extra) -->
+        <div class="panel">
+          <div class="radar-h">
+            <div class="panel-h" style="margin:0"><span class="t">Radar de tendências</span></div>
+            <div class="tg on" id="radarToggle" role="switch" aria-checked="true" tabindex="0" style="width:46px;height:26px"><div class="k" style="width:20px;height:20px"></div></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted-night);margin:8px 0 16px">O que está bombando no seu nicho agora. Toque em "usar" pra entrar na fila.</p>
+
+          <div class="trend">
+            <div><div class="ti">Áudio: "café da manhã aesthetic"</div><div class="ts"><span class="heat">🔥 em alta</span> · +320% esta semana</div></div>
+            <button class="use-btn">Usar</button>
+          </div>
+          <div class="trend">
+            <div><div class="ti">Formato "antes &amp; depois"</div><div class="ts"><span class="heat">🔥 em alta</span> · muito salvo</div></div>
+            <button class="use-btn">Usar</button>
+          </div>
+          <div class="trend">
+            <div><div class="ti">#cafezinhodatarde</div><div class="ts">📈 subindo · alcance local</div></div>
+            <button class="use-btn">Usar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEEK QUEUE -->
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Fila da semana</span>
+      <h2>Veja o que vai postar — antes de postar.</h2>
+      <p>Sete dias planejados de uma vez. Toque num dia futuro pra pular, ou edite qualquer post. Hoje está destacado.</p>
+    </div>
+    <div class="dash">
+      <div class="week">
+        <div class="day done"><div class="dn">Seg</div><div class="badge-st">✓</div><div class="thumb" style="background:linear-gradient(135deg,#6C4DFF,#FF4D6D)">🖼️</div><div class="fmt">Feed</div><div class="tm">09:00</div></div>
+        <div class="day done"><div class="dn">Ter</div><div class="badge-st">✓</div><div class="thumb" style="background:linear-gradient(135deg,#1FD18E,#6C4DFF)">🎠</div><div class="fmt">Carrossel</div><div class="tm">12:00</div></div>
+        <div class="day today"><div class="dn">Qua · hoje</div><div class="badge-st">▶</div><div class="thumb" style="background:linear-gradient(135deg,#FFB23E,#FF4D6D)">🎬</div><div class="fmt">Reels</div><div class="tm">18:00</div></div>
+        <div class="day"><div class="dn">Qui</div><div class="badge-st">🗓️</div><div class="thumb" style="background:linear-gradient(135deg,#FF4D6D,#6C4DFF)">🎠</div><div class="fmt">Carrossel</div><div class="tm">09:00</div></div>
+        <div class="day"><div class="dn">Sex</div><div class="badge-st">🗓️</div><div class="thumb" style="background:linear-gradient(135deg,#6C4DFF,#1FD18E)">🖼️</div><div class="fmt">Feed</div><div class="tm">12:00</div></div>
+        <div class="day"><div class="dn">Sáb</div><div class="badge-st">🗓️</div><div class="thumb" style="background:linear-gradient(135deg,#FFB23E,#6C4DFF)">📱</div><div class="fmt">Stories</div><div class="tm">15:00</div></div>
+        <div class="day"><div class="dn">Dom</div><div class="badge-st">🗓️</div><div class="thumb" style="background:linear-gradient(135deg,#FF4D6D,#FFB23E)">🖼️</div><div class="fmt">Feed</div><div class="tm">10:00</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="block pricing" id="planos">
+  <div class="wrap">
+    <div class="sec-head" style="text-align:center;margin-left:auto;margin-right:auto">
+      <span class="eyebrow">Planos</span>
+      <h2>Comece com uma conta. Cresça quando quiser.</h2>
+      <p style="margin-bottom:26px">Todos com 7 dias grátis, a esteira de IA completa e o liga/desliga por conta.</p>
+      <div class="bill-toggle">
+        <button class="active" id="bMonthly">Mensal</button>
+        <button id="bAnnual">Anual <span class="save">2 meses grátis</span></button>
+      </div>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <div class="pname">Solo</div>
+        <div class="pdesc">Pra cuidar de um perfil no automático.</div>
+        <div class="price"><span class="cur">R$</span><span class="amt" data-m="47" data-a="39">47</span><span class="per">/mês</span></div>
+        <div class="billnote" data-note></div>
+        <ul>
+          <li><span class="ck">✓</span> 1 conta de Instagram</li>
+          <li><span class="ck">✓</span> 1 post por dia, todo dia</li>
+          <li><span class="ck">✓</span> IA cria ideia, legenda e arte</li>
+          <li><span class="ck">✓</span> Aprovação manual ou automática</li>
+          <li><span class="ck">✓</span> Calendário e histórico</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Testar grátis</a>
+      </div>
+
+      <div class="plan pop">
+        <div class="badge">MAIS POPULAR</div>
+        <div class="pname">Studio</div>
+        <div class="pdesc">Pra quem gerencia algumas marcas.</div>
+        <div class="price"><span class="cur">R$</span><span class="amt" data-m="167" data-a="139">167</span><span class="per">/mês</span></div>
+        <div class="billnote" data-note></div>
+        <ul>
+          <li><span class="ck">✓</span> Até 4 contas de Instagram</li>
+          <li><span class="ck">✓</span> Tudo do Solo</li>
+          <li><span class="ck">✓</span> Stories automáticos</li>
+          <li><span class="ck">✓</span> Biblioteca de templates de marca</li>
+          <li><span class="ck">✓</span> Aprovação por WhatsApp</li>
+          <li><span class="ck">✓</span> Suporte prioritário</li>
+        </ul>
+        <a href="#" class="btn btn-coral">Testar grátis</a>
+      </div>
+
+      <div class="plan">
+        <div class="pname">Agência</div>
+        <div class="pdesc">Contas ilimitadas pra escalar de verdade.</div>
+        <div class="price"><span class="cur">R$</span><span class="amt" data-m="330" data-a="275">330</span><span class="per">/mês</span></div>
+        <div class="billnote" data-note></div>
+        <ul>
+          <li><span class="ck">✓</span> Contas <b>ilimitadas</b></li>
+          <li><span class="ck">✓</span> Tudo do Studio</li>
+          <li><span class="ck">✓</span> Vários usuários na equipe</li>
+          <li><span class="ck">✓</span> Carrosséis e Reels automáticos</li>
+          <li><span class="ck">✓</span> Relatórios pra clientes</li>
+        </ul>
+        <a href="#" class="btn btn-ghost">Falar com a gente</a>
+      </div>
+    </div>
+
+    <div class="addons">
+      <span class="eyebrow">Complementos (pra qualquer plano)</span>
+      <div class="addon-chips">
+        <div class="chip">Posts extras por dia <span class="p">+R$19</span></div>
+        <div class="chip">Imagem realista por IA <span class="p">+R$29</span></div>
+        <div class="chip">White-label (sua marca) <span class="p">+R$89</span></div>
+        <div class="chip">Resposta automática a comentários <span class="p">+R$39</span></div>
+        <div class="chip">Mais idiomas <span class="p">+R$15</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq">
+  <div class="wrap">
+    <div class="sec-head" style="text-align:center;margin-left:auto;margin-right:auto">
+      <span class="eyebrow">Dúvidas</span>
+      <h2>O que todo mundo pergunta.</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq"><button>Preciso entender de tecnologia? <span class="plusmin">+</span></button><div class="ans"><p>Não. Você conecta o Instagram uma vez, descreve sua marca em poucas frases e liga o piloto. O resto roda sozinho.</p></div></div>
+      <div class="faq"><button>Que tipo de conta do Instagram funciona? <span class="plusmin">+</span></button><div class="ans"><p>Conta Profissional (Comercial ou Criador de Conteúdo) ligada a uma Página do Facebook — exigência do próprio Instagram pra publicar por aplicativos. A gente te guia nesse passo em 2 minutos.</p></div></div>
+      <div class="faq"><button>Posso revisar antes de postar? <span class="plusmin">+</span></button><div class="ans"><p>Sim. No modo aprovação você recebe a prévia e libera com um toque. Quando confiar, ativa o automático e o piloto publica sem você.</p></div></div>
+      <div class="faq"><button>E se eu não gostar do post? <span class="plusmin">+</span></button><div class="ans"><p>É só pedir outra ideia — a IA gera uma nova na hora. Você também ajusta o tom e os pilares quando quiser.</p></div></div>
+      <div class="faq"><button>Consigo cancelar a qualquer momento? <span class="plusmin">+</span></button><div class="ans"><p>Sim, sem multa e sem burocracia. Cancela direto no painel e o acesso continua até o fim do período pago.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="finalcta">
+      <h2>Liga o piloto e vai viver sua vida.</h2>
+      <p>Seu Instagram não para de postar — mesmo quando você para.</p>
+      <a href="#planos" class="btn btn-coral" style="position:relative">Ativar meu piloto →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="logo"><span class="dot"></span>Piloto</div>
+    <div class="foot-links">
+      <a href="#como">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#faq">Dúvidas</a>
+      <a href="#">Privacidade</a>
+      <a href="#">Termos</a>
+    </div>
+    <div class="copy">© 2026 Piloto · feito no Brasil</div>
+  </div>
+</footer>
+
+<script>
+// ---- Hero cockpit toggle ----
+const cockpit=document.getElementById('cockpit');
+const heroToggle=document.getElementById('heroToggle');
+const statusText=document.getElementById('statusText');
+const switchSub=document.getElementById('switchSub');
+const nextPost=document.getElementById('nextPost');
+function setHero(on){
+  cockpit.classList.toggle('on',on);
+  cockpit.classList.toggle('off',!on);
+  heroToggle.setAttribute('aria-checked',on);
+  statusText.textContent=on?'NO AR':'PAUSADO';
+  switchSub.textContent=on?'Publicando 1 post por dia':'Nenhum post agendado';
+  nextPost.textContent=on?'hoje, 09:00':'—';
+}
+heroToggle.addEventListener('click',()=>setHero(!cockpit.classList.contains('on')));
+heroToggle.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setHero(!cockpit.classList.contains('on'))}});
+
+// ---- countdown ----
+const cd=document.getElementById('countdown');
+let secs=14*3600+22*60+8;
+setInterval(()=>{
+  if(!cockpit.classList.contains('on')){cd.textContent='--:--:--';return;}
+  secs=secs>0?secs-1:14*3600+22*60+8;
+  const h=String(Math.floor(secs/3600)).padStart(2,'0');
+  const m=String(Math.floor((secs%3600)/60)).padStart(2,'0');
+  const s=String(secs%60).padStart(2,'0');
+  cd.textContent=`${h}:${m}:${s}`;
+},1000);
+
+// ---- dashboard account toggles ----
+const tgs=document.querySelectorAll('.tg[data-acct]');
+const liveCount=document.getElementById('liveCount');
+function refreshCount(){
+  const n=document.querySelectorAll('.tg[data-acct].on').length;
+  liveCount.textContent=n+(n===1?' no ar':' no ar');
+}
+tgs.forEach(tg=>{
+  const row=tg.closest('.acct');
+  const st=row.querySelector('.st');
+  const baseTimes=['09:00','12:00','15:00','18:00'];
+  function flip(){
+    const on=!tg.classList.contains('on');
+    tg.classList.toggle('on',on);
+    tg.setAttribute('aria-checked',on);
+    if(on){st.className='st live';st.textContent='PILOTO LIGADO · próximo '+baseTimes[[...tgs].indexOf(tg)%4];}
+    else{st.className='st paused';st.textContent='PAUSADO · sem posts agendados';}
+    refreshCount();
+  }
+  tg.addEventListener('click',flip);
+  tg.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}});
+});
+
+// ---- post preview regeneration ----
+const samples=[
+  {q:'Seu café da manhã merece companhia.',cap:'Nada como começar o dia sem pressa ☕',h:'#cafeteria #manhã #slowliving #brasil'},
+  {q:'A pausa de hoje você merece.',cap:'Reserva esse momento só seu 🤍',h:'#autocuidado #pausa #cafe #rotina'},
+  {q:'Segunda também pode ter cheiro de pão quente.',cap:'Bora começar a semana com algo bom? 🥐',h:'#segundafeira #padaria #brunch #foco'},
+  {q:'O melhor plano do fim de tarde.',cap:'Marca aquela pessoa que viria contigo 👇',h:'#fimdetarde #encontro #cafeteria #vibe'},
+  {q:'Feito à mão, com tempo de sobra.',cap:'Cada detalhe pensado pra você 🌿',h:'#artesanal #feitoamao #cuidado #qualidade'}
+];
+let si=0;
+const artQuote=document.getElementById('artQuote');
+const capText=document.getElementById('capText');
+const capHash=document.getElementById('capHash');
+const art=document.querySelector('.postcard .art');
+const grads=['linear-gradient(135deg,#6C4DFF,#FF4D6D)','linear-gradient(135deg,#1FD18E,#6C4DFF)','linear-gradient(135deg,#FFB23E,#FF4D6D)','linear-gradient(135deg,#FF4D6D,#6C4DFF)','linear-gradient(135deg,#6C4DFF,#1FD18E)'];
+document.getElementById('regen').addEventListener('click',()=>{
+  si=(si+1)%samples.length;
+  art.style.opacity=0;
+  setTimeout(()=>{
+    artQuote.textContent=samples[si].q;
+    capText.textContent=samples[si].cap;
+    capHash.textContent=samples[si].h;
+    art.style.background=grads[si];
+    art.style.opacity=1;
+  },180);
+});
+art.style.transition='opacity .18s';
+document.getElementById('approve').addEventListener('click',e=>{
+  const b=e.currentTarget;const t=b.textContent;
+  b.textContent='✓ Postado!';b.style.background='#16C79A';
+  setTimeout(()=>{b.textContent=t;b.style.background='';},1600);
+});
+
+// ---- billing toggle ----
+const bM=document.getElementById('bMonthly'),bA=document.getElementById('bAnnual');
+const amts=document.querySelectorAll('.amt');
+const notes=document.querySelectorAll('[data-note]');
+function setBilling(annual){
+  bM.classList.toggle('active',!annual);
+  bA.classList.toggle('active',annual);
+  amts.forEach(a=>a.textContent=annual?a.dataset.a:a.dataset.m);
+  notes.forEach(n=>n.textContent=annual?'cobrado anualmente':'');
+}
+bM.addEventListener('click',()=>setBilling(false));
+bA.addEventListener('click',()=>setBilling(true));
+
+// ---- art revision box ----
+const artEl=document.querySelector('.postcard .art');
+const overlay=document.createElement('div');
+overlay.className='adjusting';
+overlay.innerHTML='<div class="spin"></div><span>Ajustando a arte…</span>';
+artEl.appendChild(overlay);
+function adjustArt(){
+  overlay.classList.add('show');
+  setTimeout(()=>{
+    si=(si+1)%samples.length;
+    artQuote.textContent=samples[si].q;
+    capText.textContent=samples[si].cap;
+    capHash.textContent=samples[si].h;
+    artEl.style.background=grads[si];
+    overlay.classList.remove('show');
+  },1100);
+}
+const rInput=document.querySelector('.revise-input input');
+document.querySelectorAll('.rchip').forEach(c=>{
+  c.addEventListener('click',()=>{rInput.value=c.textContent;adjustArt();});
+});
+document.querySelector('.revise-send').addEventListener('click',()=>{
+  if(rInput.value.trim()){adjustArt();rInput.value='';}
+});
+rInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&rInput.value.trim()){adjustArt();rInput.value='';}});
+
+// ---- studio: format (multi) + objective (single) ----
+document.querySelectorAll('.segs[data-multi] .seg').forEach(s=>{
+  s.addEventListener('click',()=>s.classList.toggle('sel'));
+});
+document.querySelectorAll('.segs[data-single]').forEach(group=>{
+  group.querySelectorAll('.seg').forEach(s=>{
+    s.addEventListener('click',()=>{
+      group.querySelectorAll('.seg').forEach(x=>x.classList.remove('sel'));
+      s.classList.add('sel');
+    });
+  });
+});
+
+// ---- pillars add/remove ----
+const pillars=document.getElementById('pillars');
+const addBtn=pillars.querySelector('.dchip-add');
+pillars.addEventListener('click',e=>{
+  if(e.target.classList.contains('x'))e.target.closest('.dchip').remove();
+});
+addBtn.addEventListener('click',()=>{
+  const inp=document.createElement('input');
+  inp.placeholder='novo pilar';
+  inp.style.cssText='background:rgba(255,255,255,.06);border:1px solid #6C4DFF;border-radius:999px;padding:8px 12px;color:#fff;font-family:Inter;font-size:13px;outline:none;width:130px';
+  pillars.insertBefore(inp,addBtn);inp.focus();
+  let done=false;
+  function commit(){
+    if(done)return;done=true;
+    const v=inp.value.trim();
+    if(v){const chip=document.createElement('span');chip.className='dchip';chip.innerHTML=v+' <span class="x">×</span>';pillars.insertBefore(chip,addBtn);}
+    inp.remove();
+  }
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')commit();if(ev.key==='Escape'){done=true;inp.remove();}});
+  inp.addEventListener('blur',commit);
+});
+
+// ---- trends: use + radar toggle ----
+document.querySelectorAll('.use-btn').forEach(b=>{
+  b.addEventListener('click',()=>{b.textContent=b.classList.toggle('added')?'✓ Na fila':'Usar';});
+});
+const radarToggle=document.getElementById('radarToggle');
+radarToggle.addEventListener('click',()=>{
+  const on=radarToggle.classList.toggle('on');
+  radarToggle.setAttribute('aria-checked',on);
+  document.querySelectorAll('.trend').forEach(t=>{t.style.opacity=on?'1':'.4';t.style.pointerEvents=on?'auto':'none';});
+});
+
+// ---- week queue: skip future days ----
+document.querySelectorAll('.day:not(.done):not(.today)').forEach(d=>{
+  d.style.cursor='pointer';
+  d.addEventListener('click',()=>{
+    const sk=d.classList.toggle('skip');
+    d.querySelector('.badge-st').textContent=sk?'⏭️':'🗓️';
+  });
+});
+
+// ---- faq ----
+document.querySelectorAll('.faq button').forEach(b=>{
+  b.addEventListener('click',()=>b.parentElement.classList.toggle('open'));
+});
+</script>
+</body>
+</html>
